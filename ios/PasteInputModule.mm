@@ -179,10 +179,13 @@ RCT_EXPORT_MODULE()
     }
     // Fallback to bridge mode (Fabric with bridge enabled)
     else if (self.bridge) {
-        // self.bridge.surfacePresenter returns RCTSurfacePresenterBridgeAdapter
-        RCTSurfacePresenterBridgeAdapter *adapter = self.bridge.surfacePresenter;
+        // Resolve the presenter duck-typed: under React Native 0.88 with
+        // precompiled React modules (Expo SDK 58), RCTSurfacePresenterBridgeAdapter
+        // is only forward-declared through the module interface, so naming the
+        // class here fails to compile even with the header imported.
+        id adapter = self.bridge.surfacePresenter;
         if (adapter && [adapter respondsToSelector:@selector(surfacePresenter)]) {
-            return adapter.surfacePresenter;
+            return [adapter valueForKey:@"surfacePresenter"];
         }
         // If that fails, the adapter itself might be the surface presenter
         return adapter;
